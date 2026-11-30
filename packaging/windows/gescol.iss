@@ -4,7 +4,7 @@
 ;   -> GESCOL-Public-Installation-x.y.z.exe (dossier, données, port 5001 et raccourcis séparés)
 
 #ifndef Version
-  #define Version "2.9.16"
+  #define Version "2.9.17"
 #endif
 #ifndef Edition
   #define Edition "privee"
