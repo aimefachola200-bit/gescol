@@ -62,7 +62,7 @@ jobs:
           if (-not (Test-Path $iscc)) { $iscc = "${env:ProgramFiles}\Inno Setup 6\ISCC.exe" }
           & $iscc "/DVersion=${env:VERSION}" packaging\windows\gescol.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup a échoué (GESCOL)" }
-          foreach ($ed in @("publique", "cs", "ddemp", "enseignant", "sec_privee", "sec_publique", "sec_cs", "sec_ddestfp")) {
+          foreach ($ed in @("publique", "cs", "ddemp", "enseignant", "sec_privee", "sec_publique", "sec_cs", "sec_ddestfp", "sec_enseignant")) {
             & $iscc "/DVersion=${env:VERSION}" "/DEdition=$ed" packaging\windows\gescol.iss
             if ($LASTEXITCODE -ne 0) { throw "Inno Setup a échoué ($ed)" }
           }
@@ -156,6 +156,10 @@ jobs:
             id: bj.gescol.ddestfp
             nom: GESCOL DDESTFP
             fichier: GESCOL-DDESTFP
+          - edition: sec_enseignant
+            id: bj.gescol.enseignant.secondaire
+            nom: GESCOL Enseignant Secondaire
+            fichier: GESCOL-Enseignant-Secondaire
     steps:
       - uses: actions/checkout@v4
       - name: Décompresser le code source (gescol_source.zip)
@@ -251,6 +255,8 @@ jobs:
           cp GESCOL-DDESTFP-[0-9]*.apk GESCOL-DDESTFP.apk
           cp GESCOL-Inspection-Secondaire-Installation-*.exe GESCOL-Inspection-Secondaire-Installation.exe
           cp GESCOL-DDESTFP-Installation-*.exe GESCOL-DDESTFP-Installation.exe
+          cp GESCOL-Enseignant-Secondaire-[0-9]*.apk GESCOL-Enseignant-Secondaire.apk
+          cp GESCOL-Enseignant-Secondaire-Installation-*.exe GESCOL-Enseignant-Secondaire-Installation.exe
           ls -l
       - uses: softprops/action-gh-release@v2
         with:
@@ -270,6 +276,7 @@ jobs:
             **GESCOL Secondaire Public** (collèges, lycées publics) : GESCOL-Secondaire-Public.apk et GESCOL-Secondaire-Public-Installation.exe.
             **GESCOL Inspection Secondaire** (supervision des collèges et lycées) : GESCOL-Inspection-Secondaire.apk et GESCOL-Inspection-Secondaire-Installation.exe.
             **GESCOL DDESTFP** (direction départementale du secondaire) : GESCOL-DDESTFP.apk et GESCOL-DDESTFP-Installation.exe.
+            **GESCOL Enseignant Secondaire** (professeurs des collèges et lycées) : GESCOL-Enseignant-Secondaire.apk et GESCOL-Enseignant-Secondaire-Installation.exe.
             **Android connecté** : GESCOL.apk se connecte au serveur de l'école ou à la version en ligne.
             **Windows** : GESCOL-Installation.exe installe GESCOL sur un PC.
 

@@ -1,6 +1,6 @@
 ﻿; Inno Setup : fabrique GESCOL-Installation-x.y.z.exe à partir de dist\GESCOL
 ; Compiler depuis la racine du projet :  iscc /DVersion=1.3.0 packaging\windows\gescol.iss
-; Applications jumelles :  iscc /DVersion=2.9.4 /DEdition=publique|cs|ddemp|enseignant|sec_privee|sec_publique|sec_cs|sec_ddestfp packaging\windows\gescol.iss
+; Applications jumelles :  iscc /DVersion=2.9.4 /DEdition=publique|cs|ddemp|enseignant|sec_privee|sec_publique|sec_cs|sec_ddestfp|sec_enseignant packaging\windows\gescol.iss
 ;   -> GESCOL-Public-Installation-x.y.z.exe (dossier, données, port 5001 et raccourcis séparés)
 
 #ifndef Version
@@ -57,6 +57,12 @@
   #define Donnees "GESCOL_DDESTFP"
   #define Port "5008"
   #define Id "{{ADF323A8-D01F-5A07-9A40-1F69CCF1D1F9}"
+#elif Edition == "sec_enseignant"
+  #define Nom "GESCOL Enseignant Secondaire"
+  #define Fichier "GESCOL-Enseignant-Secondaire-Installation-"
+  #define Donnees "GESCOL_Enseignant_Secondaire"
+  #define Port "5009"
+  #define Id "{{19B5ADB6-002D-553C-8B95-D1F6C4A777EC}"
 #else
   #define Nom "GESCOL"
   #define Fichier "GESCOL-Installation-"
