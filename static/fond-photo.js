@@ -53,7 +53,14 @@
       else if (x < w * 0.05 || x > w * 0.95 || y < h * 0.04) sur[y * w + x] = 2;        // bords gauche, droit, haut
       else if (y < h * 0.3 && (x < w * 0.12 || x > w * 0.88)) sur[y * w + x] = 2;
     }
-    var fp = [], bp = [];
+    var fp = [], bp = [], cs = [0, 0, 0], cn = 0, bs = [0, 0, 0], bn = 0;
+    for (i = 0; i < N; i++) {
+      if (sur[i] === 1 && ((i % w) - cx) * ((i % w) - cx) / (ax * ax) + (Math.floor(i / w) - cy) * (Math.floor(i / w) - cy) / (ay * ay) <= 1) { cs[0] += px[i][0]; cs[1] += px[i][1]; cs[2] += px[i][2]; cn++; }
+      else if (sur[i] === 2) { bs[0] += px[i][0]; bs[1] += px[i][1]; bs[2] += px[i][2]; bn++; }
+    }
+    if (cn < 20 || bn < 20) return null;
+    var dc = Math.sqrt(d2([cs[0] / cn, cs[1] / cn, cs[2] / cn], [bs[0] / bn, bs[1] / bn, bs[2] / bn]));
+    if (dc < 28) return null;          // visage et fond de meme couleur : impossible de les separer, photo laissee telle quelle
     for (i = 0; i < N; i++) { if (sur[i] === 1) fp.push(px[i]); else if (sur[i] === 2) bp.push(px[i]); }
     if (fp.length < 50 || bp.length < 50) return null;
     var lab = new Uint8Array(N), it, k;
@@ -94,6 +101,7 @@
     var comp = new Uint8Array(N), pile = [], deb = Math.round(cy) * w + Math.round(cx);
     if (!lab[deb]) { for (i = 0; i < N; i++) if (sur[i] === 1 && lab[i]) { deb = i; break; } }
     if (!lab[deb]) return null;
+    for (i = 0; i < N; i++) { if (sur[i] === 1 && lab[i]) { comp[i] = 1; pile.push(i); } }   // coeur du visage et buste (relies ou non par le cou)
     comp[deb] = 1; pile.push(deb);
     while (pile.length) {
       var p = pile.pop(), pxx = p % w, nbs = [];
@@ -113,7 +121,7 @@
     for (i = 0; i < N; i++) { if (!ext[i]) { comp[i] = 1; tot++; } }
     for (x = 0; x < w; x++) { if (comp[x]) bord++; }
     var part = tot / N;
-    if (part < 0.12 || part > 0.82 || bord > w * 0.6) return null;
+    if (part < 0.08 || part > 0.82 || bord > w * 0.6) return null;
     // adoucissement du bord (flou 3x3 repete) -> alpha
     var a = new Float32Array(N), b2 = new Float32Array(N);
     for (i = 0; i < N; i++) a[i] = comp[i];
@@ -163,19 +171,34 @@
     return '<select class="pc-fond" aria-label="Fond de la photo" title="Remplace le fond de la photo par une couleur unie">' +
       o.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === c ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
   }
+  /* message : toast de l'application s'il existe, sinon petit bandeau */
+  function avis(msg) {
+    var T = (window.SCOLARIS && window.SCOLARIS.toast) || (window.GESCOL && window.GESCOL.toast);
+    if (T) { T(msg, false); return; }
+    try {
+      var d = document.createElement('div');
+      d.textContent = msg; d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;background:#1d2939;color:#fff;padding:10px 14px;border-radius:10px;font-size:.9rem;z-index:2147483000;text-align:center';
+      document.body.appendChild(d); setTimeout(function () { d.remove(); }, 5000);
+    } catch (e) { /* hors navigateur */ }
+  }
+  /* element DOM du selecteur (pour les applications qui construisent leur interface en JavaScript) */
+  function element() { var s = document.createElement('span'); s.innerHTML = select(); return s.firstChild; }
+  if (typeof document !== 'undefined') document.addEventListener('change', function (e) {
+    var t = e.target; if (t && t.classList && t.classList.contains('pc-fond')) regler(t.value);
+  });
   /* applique le fond choisi au canvas ; message si le sujet n'a pas ete reconnu (la photo reste telle quelle) */
   function appliquer(canvas) {
     var c = choix();
     if (c === 'aucun') return false;
     var ok = traiter(canvas, c);
     if (!ok) {
-      var T = (window.SCOLARIS && window.SCOLARIS.toast) || (window.GESCOL && window.GESCOL.toast);
-      if (T) T('Fond non remplacé : sujet non reconnu (placez le visage dans l\'ovale, fond uni). Photo gardée telle quelle.', false);
+      avis('Fond non remplacé : sujet non reconnu (placez le visage au centre, devant un fond uni). Photo gardée telle quelle.');
     }
     return ok;
   }
 
   if (typeof document !== 'undefined') try { var st = document.createElement('style'); st.textContent = '.pc-fond{font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid #cbd5e1;max-width:150px}'; document.head.appendChild(st); } catch (e) { /* hors navigateur */ }
-  var api = { COULEURS: COULEURS, segmenter: segmenter, traiter: traiter, choix: choix, regler: regler, select: select, appliquer: appliquer };
+  var api = { COULEURS: COULEURS, segmenter: segmenter, traiter: traiter, choix: choix, regler: regler, select: select, element: element, avis: avis, appliquer: appliquer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.FondPhoto = api;
 })(typeof window !== 'undefined' ? window : this);
