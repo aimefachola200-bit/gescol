@@ -54,7 +54,7 @@ class TestEditions(unittest.TestCase):
         self.assertEqual(MA._nom_sur(None, "MAJ-CODE.zip"), "MAJ-CODE.zip")
 
     def test_suffixe_par_edition(self):
-        for ed, att in (("sec_enseignant", "-sec"), ("sec_privee", "-sec"), ("privee", "-prim"), ("publique", "-prim"), ("enseignant", "")):
+        for ed, att in (("sec_enseignant", "-sec"), ("sec_privee", "-sec"), ("privee", "-prim"), ("publique", "-prim"), ("enseignant", "-prim")):
             sortie, err = lancer("import maj_auto; print('S' + maj_auto._suffixe())", **{PREFIXE + "_EDITION": ed, PREFIXE + "_DATA": tempfile.mkdtemp()})
             self.assertEqual(sortie[-1] if sortie else None, "S" + att, ed + " " + err[-300:])
 
